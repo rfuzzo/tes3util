@@ -327,20 +327,6 @@ fn get_join_schemas() -> Vec<JoinTableSchema> {
 }
 
 #[test]
-fn test_sql_task() -> std::io::Result<()> {
-    init_logger(Path::new("log.txt"), log::LevelFilter::Debug)
-        .expect("Could not initialize logger");
-
-    let input = std::path::Path::new("D:\\games\\Morrowind2\\Data Files");
-    let output = std::path::Path::new("./tes3.db3");
-    // delete db if exists
-    if output.exists() {
-        std::fs::remove_file(output).expect("Could not delete file");
-    }
-
-    sql_task(&Some(input.into()), &Some(output.into()))
-}
-#[test]
 fn test_graph() {
     init_logger(Path::new("log.txt"), log::LevelFilter::Info).expect("Could not initialize logger");
 

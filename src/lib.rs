@@ -199,8 +199,7 @@ pub fn get_all_tags_fk() -> Vec<String> {
         "INGR", "LIGH", "CONT", "WEAP", "PROB", "MISC", "SSCR", "CLOT", "ARMO", "BODY", "BOOK",
         "CELL", "ACTI", "ALCH", "APPA", // cyclic
         "CREA", "SNDG", // tertiary
-        "PGRD", "DOOR", "MGEF", "NPC_", "DIAL",
-        // "INFO", //todo disabled for now
+        "PGRD", "DOOR", "MGEF", "NPC_", "DIAL", "INFO",
     ];
     v.iter().map(|e| e.to_string()).collect::<Vec<String>>()
 }
