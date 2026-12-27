@@ -20,3 +20,6 @@ log = { version = "0.4", features = ["std"] }
 path = "tes3"
 default-features = false
 features = ["default", "serde"]
+
+[dev-dependencies]
+tempfile = "3"

@@ -116,3 +116,47 @@ fn test_atlas_coverage() -> std::io::Result<()> {
     let output = Path::new("tests/assets/out");
     atlas_coverage(&Some(input.into()), &Some(output.into()))
 }
+
+#[test]
+fn test_sql_exports_dialogue_info() -> Result<(), Box<dyn std::error::Error>> {
+    use std::process::Command;
+    use tes3::esp::{Dialogue, DialogueInfo, Filter, Header, Plugin};
+
+    let dir = tempfile::tempdir()?;
+    let mut plugin = Plugin::new();
+    plugin.objects.push(Header::default().into());
+    plugin.objects.push(
+        Dialogue {
+            id: "topic".into(),
+            ..Default::default()
+        }
+        .into(),
+    );
+    plugin.objects.push(
+        DialogueInfo {
+            id: "123".into(),
+            text: "A reply".into(),
+            filters: vec![Filter::default()],
+            ..Default::default()
+        }
+        .into(),
+    );
+    plugin.save_path(dir.path().join("dialogue.esp"))?;
+
+    let output = Command::new(env!("CARGO_BIN_EXE_tes3util"))
+        .current_dir(dir.path())
+        .args(["sql", "dialogue.esp"])
+        .output()?;
+    assert!(output.status.success(), "{output:?}");
+
+    let db = rusqlite::Connection::open(dir.path().join("tes3.db3"))?;
+    let text: String = db.query_row(
+        "SELECT text FROM INFO WHERE id = '123' AND mod = 'dialogue.esp'",
+        [],
+        |row| row.get(0),
+    )?;
+    assert_eq!(text, "A reply");
+    let info_id: String = db.query_row("SELECT info_id FROM JOIN_Filter", [], |row| row.get(0))?;
+    assert_eq!(info_id, "123");
+    Ok(())
+}
